@@ -1,0 +1,30 @@
+{
+  "_meta": {
+    "description": "Estimated PoE 2 Currency Exchange base gold fee per 1 unit received. Editable in the UI to match in-game Faustus rates.",
+    "defaultFallbackGold": 150
+  },
+  "fees": {
+    "transmute": 10,
+    "aug": 10,
+    "regal": 45,
+    "alch": 50,
+    "exalted": 75,
+    "vaal": 60,
+    "chaos": 120,
+    "artificer": 35,
+    "scrap": 20,
+    "whetstone": 20,
+    "etcher": 25,
+    "bauble": 80,
+    "gcp": 150,
+    "chance": 110,
+    "annul": 350,
+    "divine": 1200,
+    "mirror": 50000,
+    "greater-jewellers-orb": 400,
+    "perfect-jewellers-orb": 1500,
+    "lesser-jewellers-orb": 40,
+    "fracturing-orb": 600,
+    "hinekora": 8000
+  }
+}
