@@ -50,12 +50,25 @@ function formatGold(value: number): string {
   return Math.round(value).toLocaleString("en-US");
 }
 
-function formatRate(rate: number): string {
-  if (!Number.isFinite(rate) || rate <= 0) return "0";
-  if (rate >= 100) return rate.toFixed(1);
-  if (rate >= 1) return rate.toFixed(3);
-  if (rate >= 0.01) return rate.toFixed(4);
-  return rate.toFixed(6);
+function formatRatioValue(v: number): string {
+  if (!Number.isFinite(v) || v <= 0) return "0";
+  if (v >= 100) return Math.round(v).toLocaleString("en-US");
+  if (v >= 10) return Number(v.toFixed(1)).toLocaleString("en-US");
+  return Number(v.toFixed(2)).toLocaleString("en-US");
+}
+
+/**
+ * Formats an exchange rate (want per 1 have) in Faustus in-game notation (I Want : I Have),
+ * always keeping 1 on the smaller side (e.g. "350 : 1" or "1 : 50.9").
+ */
+function formatFaustusRatio(effectiveRate: number): { wantPart: string; havePart: string } {
+  if (!Number.isFinite(effectiveRate) || effectiveRate <= 0) {
+    return { wantPart: "0", havePart: "1" };
+  }
+  if (effectiveRate >= 1) {
+    return { wantPart: formatRatioValue(effectiveRate), havePart: "1" };
+  }
+  return { wantPart: "1", havePart: formatRatioValue(1 / effectiveRate) };
 }
 
 function getDefaultBudgetForCurrency(currencyId: string): number {
@@ -1220,86 +1233,149 @@ export function FlipperScanner() {
                           </td>
                         </tr>
 
-                        {/* Expanded Execution Ledger (2-Hop or 3-Hop) */}
+                        {/* Expanded Execution Ledger (Faustus I Want : I Have layout) */}
                         {isExpanded && (
                           <tr
                             id={`route-detail-${route.id}`}
                             className="bg-[#12100D]"
                           >
                             <td colSpan={7} className="px-4 py-4 sm:px-6">
-                              <div
-                                className={`grid grid-cols-1 gap-3 ${
-                                  route.hopCount === 2
-                                    ? "md:grid-cols-2"
-                                    : "md:grid-cols-3"
-                                }`}
-                              >
-                                {route.legs.map((leg, idx) => (
-                                  <div
-                                    key={`${route.id}-leg-${idx}`}
-                                    className="rounded border border-[#2C2620] bg-[#181512] p-3.5"
+                              {/* Profit Summary Strip */}
+                              <div className="mb-3.5 flex flex-wrap items-center justify-between gap-3 rounded border border-[#2C2620] bg-[#181512] px-4 py-2.5 text-xs">
+                                <div className="flex flex-wrap items-center gap-2">
+                                  <span className="text-[#B8AE9E]">
+                                    {t.summaryStart}:
+                                  </span>
+                                  <strong className="font-mono-num text-[#ECE6DA]">
+                                    {formatNumber(route.budget, 2)} {shortStartName}
+                                  </strong>
+                                  <span aria-hidden="true" className="text-[#A59B8C]">
+                                    →
+                                  </span>
+                                  <span className="text-[#B8AE9E]">
+                                    {t.summaryEnd}:
+                                  </span>
+                                  <strong className="font-mono-num text-[#ECE6DA]">
+                                    {formatNumber(route.endQty, 2)} {shortStartName}
+                                  </strong>
+                                  <span aria-hidden="true" className="text-[#A59B8C]">
+                                    =
+                                  </span>
+                                  <span className="text-[#B8AE9E]">
+                                    {t.summaryProfit}:
+                                  </span>
+                                  <strong
+                                    className={`font-mono-num ${
+                                      isProfit ? "text-[#4ADE80]" : "text-[#F87171]"
+                                    }`}
                                   >
-                                    <div className="flex items-center justify-between gap-2 border-b border-[#26211C] pb-2">
-                                      <span className="text-xs font-semibold text-[#E5B85C]">
-                                        {t.legTitle(
-                                          idx,
-                                          leg.toName.replace(/\s+Orb$/i, "")
-                                        )}
-                                      </span>
-                                      <span className="rounded bg-[#221E1A] px-1.5 py-0.5 text-[11px] text-[#B8AE9E]">
-                                        {leg.edgeSource === "direct"
-                                          ? t.edgeDirect
-                                          : t.edgeInferred}
-                                      </span>
-                                    </div>
+                                    {isProfit ? "+" : ""}
+                                    {formatNumber(route.netProfit, 2)} {shortStartName} (
+                                    {isProfit ? "+" : ""}
+                                    {route.roiPercent.toFixed(2)}%)
+                                  </strong>
+                                </div>
+                                <div className="font-mono-num text-[#E5B85C]">
+                                  {t.colTotalGold}: {formatGold(route.totalGold)} G
+                                </div>
+                              </div>
 
-                                    <dl className="mt-2.5 space-y-1.5 text-xs">
-                                      <div className="flex items-center justify-between gap-2">
-                                        <dt className="text-[#B8AE9E]">
-                                          {t.legPay}
-                                        </dt>
-                                        <dd className="font-mono-num text-[#ECE6DA]">
-                                          {formatNumber(leg.inputQty, 3)}{" "}
-                                          {leg.fromName.replace(/\s+Orb$/i, "")}
-                                        </dd>
+                              {/* Faustus Step Cards */}
+                              <div className="flex flex-col gap-2.5">
+                                {route.legs.map((leg, idx) => {
+                                  const ratio = formatFaustusRatio(leg.effectiveRate);
+                                  const wantShort = leg.toName.replace(/\s+Orb$/i, "");
+                                  const haveShort = leg.fromName.replace(/\s+Orb$/i, "");
+
+                                  return (
+                                    <div
+                                      key={`${route.id}-leg-${idx}`}
+                                      className="rounded border border-[#2C2620] bg-[#181512] p-3.5"
+                                    >
+                                      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#26211C] pb-2">
+                                        <span className="text-xs font-semibold text-[#E5B85C]">
+                                          {t.legTitle(idx, wantShort)}
+                                        </span>
+                                        <div className="flex items-center gap-3 text-[11px] text-[#B8AE9E]">
+                                          <span>
+                                            {t.legPairVolume}:{" "}
+                                            <strong className="font-mono-num text-[#ECE6DA]">
+                                              {formatNumber(leg.volumePrimaryValue, 1)}{" "}
+                                              {primaryUnit}/hr
+                                            </strong>
+                                          </span>
+                                          <span className="rounded bg-[#221E1A] px-1.5 py-0.5 text-[#B8AE9E]">
+                                            {leg.edgeSource === "direct"
+                                              ? t.edgeDirect
+                                              : t.edgeInferred}
+                                          </span>
+                                        </div>
                                       </div>
-                                      <div className="flex items-center justify-between gap-2">
-                                        <dt className="text-[#B8AE9E]">
-                                          {t.legRate}
-                                        </dt>
-                                        <dd className="font-mono-num text-[#ECE6DA]">
-                                          1 : {formatRate(leg.effectiveRate)}
-                                        </dd>
+
+                                      {/* Faustus 3-column bar: I WANT | RATIO | I HAVE */}
+                                      <div className="mt-3 grid grid-cols-1 items-center gap-3 sm:grid-cols-[1fr_auto_1fr]">
+                                        {/* Left: I WANT (Receive) */}
+                                        <div className="rounded border border-[#2D3823] bg-[#141A12] px-3 py-2.5">
+                                          <div className="text-[11px] font-semibold text-[#A3C977]">
+                                            {t.legWantHeader}
+                                          </div>
+                                          <div className="mt-1.5 flex items-center justify-between gap-2">
+                                            <CurrencyBadge
+                                              id={leg.toId}
+                                              name={leg.toName}
+                                              image={leg.toImage}
+                                              compact
+                                            />
+                                            <span className="font-mono-num text-sm font-semibold text-[#ECE6DA]">
+                                              {formatNumber(leg.outputQty, 2)}
+                                            </span>
+                                          </div>
+                                        </div>
+
+                                        {/* Center: Market Ratio (I Want : I Have) */}
+                                        <div className="flex flex-col items-center justify-center rounded border border-[#352E27] bg-[#110F0D] px-4 py-2 text-center">
+                                          <span className="text-[10px] font-medium text-[#B8AE9E]">
+                                            {t.legRatioHeader}
+                                          </span>
+                                          <span className="font-mono-num mt-0.5 text-base font-bold tracking-tight text-[#E5B85C]">
+                                            {ratio.wantPart} : {ratio.havePart}
+                                          </span>
+                                          <span className="font-mono-num mt-0.5 text-[11px] text-[#A59B8C]">
+                                            {ratio.wantPart} {wantShort} = {ratio.havePart} {haveShort}
+                                          </span>
+                                        </div>
+
+                                        {/* Right: I HAVE (Pay) */}
+                                        <div className="rounded border border-[#3C3021] bg-[#1B1611] px-3 py-2.5">
+                                          <div className="text-[11px] font-semibold text-[#D9A75A]">
+                                            {t.legHaveHeader}
+                                          </div>
+                                          <div className="mt-1.5 flex items-center justify-between gap-2">
+                                            <span className="font-mono-num text-sm font-semibold text-[#ECE6DA]">
+                                              {formatNumber(leg.inputQty, 2)}
+                                            </span>
+                                            <CurrencyBadge
+                                              id={leg.fromId}
+                                              name={leg.fromName}
+                                              image={leg.fromImage}
+                                              compact
+                                            />
+                                          </div>
+                                        </div>
                                       </div>
-                                      <div className="flex items-center justify-between gap-2">
-                                        <dt className="text-[#B8AE9E]">
-                                          {t.legReceive}
-                                        </dt>
-                                        <dd className="font-mono-num font-semibold text-[#ECE6DA]">
-                                          {formatNumber(leg.outputQty, 3)}{" "}
-                                          {leg.toName.replace(/\s+Orb$/i, "")}
-                                        </dd>
-                                      </div>
-                                      <div className="flex items-center justify-between gap-2 border-t border-[#24201B] pt-1.5">
-                                        <dt className="text-[#B8AE9E]">
+
+                                      {/* Gold Fee Footer */}
+                                      <div className="mt-2.5 flex items-center justify-between border-t border-[#24201B] pt-2 text-xs">
+                                        <span className="text-[#B8AE9E]">
                                           {t.legGoldCost(leg.goldPerUnit)}
-                                        </dt>
-                                        <dd className="font-mono-num text-[#E5B85C]">
+                                        </span>
+                                        <span className="font-mono-num font-semibold text-[#E5B85C]">
                                           {formatGold(leg.goldFee)} G
-                                        </dd>
+                                        </span>
                                       </div>
-                                      <div className="flex items-center justify-between gap-2">
-                                        <dt className="text-[#B8AE9E]">
-                                          {t.legPairVolume}
-                                        </dt>
-                                        <dd className="font-mono-num text-[#B8AE9E]">
-                                          {formatNumber(leg.volumePrimaryValue, 1)}{" "}
-                                          {primaryUnit}/hr
-                                        </dd>
-                                      </div>
-                                    </dl>
-                                  </div>
-                                ))}
+                                    </div>
+                                  );
+                                })}
                               </div>
 
                               <p className="mt-3 text-xs text-[#A59B8C]">

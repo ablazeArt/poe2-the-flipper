@@ -73,6 +73,12 @@ export interface Copy {
   legPay: string;
   legRate: string;
   legReceive: string;
+  legWantHeader: string;
+  legHaveHeader: string;
+  legRatioHeader: string;
+  summaryStart: string;
+  summaryEnd: string;
+  summaryProfit: string;
   legGoldCost: (perUnit: number) => string;
   legPairVolume: string;
   note2HopSim: (pct: number) => string;
@@ -169,6 +175,12 @@ const EN: Copy = {
   legPay: "Pay",
   legRate: "Rate",
   legReceive: "Receive",
+  legWantHeader: "I Want (Receive)",
+  legHaveHeader: "I Have (Pay)",
+  legRatioHeader: "Ratio (Want : Have)",
+  summaryStart: "Start",
+  summaryEnd: "End",
+  summaryProfit: "Net Profit",
   legGoldCost: (perUnit) => `Gold (${perUnit} G/unit)`,
   legPairVolume: "Pair volume",
   note2HopSim: (pct) =>
@@ -267,6 +279,12 @@ const TH: Copy = {
   legPay: "จ่ายออก",
   legRate: "อัตราแลก",
   legReceive: "รับเข้า",
+  legWantHeader: "I Want (รับเข้า)",
+  legHaveHeader: "I Have (จ่ายออก)",
+  legRatioHeader: "อัตราแลก (Want : Have)",
+  summaryStart: "ทุนเริ่ม",
+  summaryEnd: "จบได้",
+  summaryProfit: "กำไรสุทธิ",
   legGoldCost: (perUnit) => `ค่า Gold (${perUnit} G/ชิ้น)`,
   legPairVolume: "Volume คู่นี้",
   note2HopSim: (pct) =>
