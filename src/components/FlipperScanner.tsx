@@ -2,6 +2,7 @@
 
 import { Fragment, useCallback, useEffect, useMemo, useState } from "react";
 import { findArbitrageRoutes } from "@/lib/arbitrage";
+import { routeToCustomDraft } from "@/lib/custom-calculator";
 import { DICTIONARY, type Lang } from "@/lib/i18n";
 import type {
   ArbitrageRoute,
@@ -11,6 +12,11 @@ import type {
   MarketSnapshot,
 } from "@/lib/types";
 import { CurrencyBadge } from "./CurrencyBadge";
+import {
+  createDefaultCustomDraft,
+  CustomCalculator,
+  type CustomDraftState,
+} from "./CustomCalculator";
 import { GoldFeeDrawer } from "./GoldFeeDrawer";
 
 type SortKey =
@@ -88,6 +94,11 @@ function getBudgetPresets(currencyId: string): number[] {
 export function FlipperScanner() {
   const [lang, setLang] = useState<Lang>("en");
   const t = DICTIONARY[lang];
+
+  const [activeTab, setActiveTab] = useState<"scanner" | "custom">("scanner");
+  const [customDraft, setCustomDraft] = useState<CustomDraftState>(() =>
+    createDefaultCustomDraft()
+  );
 
   const [leagues, setLeagues] = useState<LeagueInfo[]>([]);
   const [selectedLeague, setSelectedLeague] = useState<string>("");
@@ -263,6 +274,27 @@ export function FlipperScanner() {
       .filter((c) => connectedIds.has(c.id))
       .sort((a, b) => b.volumePrimaryValue - a.volumePrimaryValue);
   }, [snapshot]);
+
+  const allSnapshotCurrencies = useMemo<CurrencyItem[]>(() => {
+    if (!snapshot) return [];
+    return Object.values(snapshot.currencies).sort(
+      (a, b) => b.volumePrimaryValue - a.volumePrimaryValue
+    );
+  }, [snapshot]);
+
+  const handleCustomizeRoute = useCallback((route: ArbitrageRoute) => {
+    const draft = routeToCustomDraft(route);
+    setCustomDraft({
+      startCurrencyId: draft.startCurrencyId,
+      budgetInput: String(draft.budget),
+      steps: draft.steps,
+      fromScanner: true,
+    });
+    setActiveTab("custom");
+    if (typeof window !== "undefined") {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  }, []);
 
   const budget = useMemo(() => {
     const parsed = Number(budgetInput);
@@ -490,6 +522,52 @@ export function FlipperScanner() {
       </header>
 
       <main className="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-5 px-4 py-6 sm:px-6">
+        {/* Primary View Tabs: Market Scanner vs Custom Calculator */}
+        <nav aria-label="Workspace mode">
+          <div
+            role="tablist"
+            className="inline-flex rounded-md border border-[#2A241E] bg-[#141210] p-1"
+          >
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeTab === "scanner"}
+              onClick={() => setActiveTab("scanner")}
+              className={`h-11 rounded px-4 text-sm font-semibold transition-colors ${
+                activeTab === "scanner"
+                  ? "bg-[#2A2319] text-[#E5B85C]"
+                  : "text-[#B8AE9E] hover:text-[#ECE6DA]"
+              }`}
+            >
+              {t.tabScanner}
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeTab === "custom"}
+              onClick={() => setActiveTab("custom")}
+              className={`h-11 rounded px-4 text-sm font-semibold transition-colors ${
+                activeTab === "custom"
+                  ? "bg-[#2A2319] text-[#E5B85C]"
+                  : "text-[#B8AE9E] hover:text-[#ECE6DA]"
+              }`}
+            >
+              {t.tabCustom}
+            </button>
+          </div>
+        </nav>
+
+        {activeTab === "custom" ? (
+          <CustomCalculator
+            draft={customDraft}
+            onChangeDraft={setCustomDraft}
+            currencies={allSnapshotCurrencies}
+            snapshot={snapshot}
+            goldOverrides={goldOverrides}
+            t={t}
+          />
+        ) : (
+          <>
         {/* Control Strip: 2-tier layout separating core capital settings from market filters */}
         <section
           aria-label={t.controlsAriaLabel}
@@ -790,21 +868,30 @@ export function FlipperScanner() {
                 </div>
               </div>
 
-              <button
-                type="button"
-                onClick={() =>
-                  setExpandedRouteId((prev) =>
-                    prev === topProfitableRoute.id
-                      ? null
-                      : topProfitableRoute.id
-                  )
-                }
-                className="h-11 rounded border border-[#6E562E] bg-[#262016] px-3.5 text-xs font-semibold text-[#E5B85C] transition-colors hover:border-[#D4A44C] hover:bg-[#30281A]"
-              >
-                {expandedRouteId === topProfitableRoute.id
-                  ? t.hideStepsBtn
-                  : t.inspectStepsBtn}
-              </button>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => handleCustomizeRoute(topProfitableRoute)}
+                  className="h-11 rounded border border-[#352E27] bg-[#141210] px-3.5 text-xs font-medium text-[#ECE6DA] transition-colors hover:border-[#D4A44C] hover:text-[#E5B85C]"
+                >
+                  {t.customizeRouteBtn}
+                </button>
+                <button
+                  type="button"
+                  onClick={() =>
+                    setExpandedRouteId((prev) =>
+                      prev === topProfitableRoute.id
+                        ? null
+                        : topProfitableRoute.id
+                    )
+                  }
+                  className="h-11 rounded border border-[#6E562E] bg-[#262016] px-3.5 text-xs font-semibold text-[#E5B85C] transition-colors hover:border-[#D4A44C] hover:bg-[#30281A]"
+                >
+                  {expandedRouteId === topProfitableRoute.id
+                    ? t.hideStepsBtn
+                    : t.inspectStepsBtn}
+                </button>
+              </div>
             </div>
           </section>
         )}
@@ -1212,24 +1299,33 @@ export function FlipperScanner() {
                             </div>
                           </td>
 
-                          {/* Expand Button */}
+                          {/* Expand & Customize Buttons */}
                           <td className="px-4 py-3.5 text-right">
-                            <button
-                              type="button"
-                              aria-expanded={isExpanded}
-                              aria-controls={`route-detail-${route.id}`}
-                              onClick={() =>
-                                setExpandedRouteId(isExpanded ? null : route.id)
-                              }
-                              className="inline-flex h-11 items-center gap-1.5 rounded border border-[#352E27] bg-[#141210] px-3 text-xs font-medium text-[#ECE6DA] transition-colors hover:border-[#D4A44C] hover:text-[#E5B85C]"
-                            >
-                              <span>
-                                {isExpanded ? t.hideStepsBtn : t.inspectStepsBtn}
-                              </span>
-                              <span aria-hidden="true">
-                                {isExpanded ? "▴" : "▾"}
-                              </span>
-                            </button>
+                            <div className="inline-flex items-center justify-end gap-1.5">
+                              <button
+                                type="button"
+                                onClick={() => handleCustomizeRoute(route)}
+                                className="inline-flex h-11 items-center rounded border border-[#352E27] bg-[#141210] px-2.5 text-xs font-medium text-[#B8AE9E] transition-colors hover:border-[#D4A44C] hover:text-[#E5B85C]"
+                              >
+                                {t.customizeRouteBtn}
+                              </button>
+                              <button
+                                type="button"
+                                aria-expanded={isExpanded}
+                                aria-controls={`route-detail-${route.id}`}
+                                onClick={() =>
+                                  setExpandedRouteId(isExpanded ? null : route.id)
+                                }
+                                className="inline-flex h-11 items-center gap-1.5 rounded border border-[#352E27] bg-[#141210] px-3 text-xs font-medium text-[#ECE6DA] transition-colors hover:border-[#D4A44C] hover:text-[#E5B85C]"
+                              >
+                                <span>
+                                  {isExpanded ? t.hideStepsBtn : t.inspectStepsBtn}
+                                </span>
+                                <span aria-hidden="true">
+                                  {isExpanded ? "▴" : "▾"}
+                                </span>
+                              </button>
+                            </div>
                           </td>
                         </tr>
 
@@ -1393,6 +1489,8 @@ export function FlipperScanner() {
               </table>
             </div>
           </section>
+        )}
+          </>
         )}
       </main>
 

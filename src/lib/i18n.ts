@@ -98,6 +98,23 @@ export interface Copy {
   drawerEmpty: string;
   drawerDefaultFee: (fee: number, custom: boolean) => string;
   drawerInputAria: (name: string) => string;
+
+  // Tabs & Custom Calculator
+  tabScanner: string;
+  tabCustom: string;
+  customizeRouteBtn: string;
+  customTitle: string;
+  customSubtitle: string;
+  customAddStep: string;
+  customFillMarket: string;
+  customLoadExample: string;
+  customRemoveStep: string;
+  customCloseLoop: (shortName: string) => string;
+  customOpenChainNote: string;
+  customWantInputAria: (stepNum: number) => string;
+  customHaveInputAria: (stepNum: number) => string;
+  customUseMarketRate: string;
+  customLoadedFromScanner: string;
 }
 
 const EN: Copy = {
@@ -202,6 +219,24 @@ const EN: Copy = {
   drawerDefaultFee: (fee, custom) =>
     `Default: ${fee} Gold${custom ? " (custom)" : ""}`,
   drawerInputAria: (name) => `Gold fee per 1 ${name}`,
+
+  tabScanner: "Market Scanner",
+  tabCustom: "Custom Calculator",
+  customizeRouteBtn: "Customize",
+  customTitle: "Custom Order Calculator",
+  customSubtitle:
+    "Enter exact Faustus ratios (I Want : I Have) for each step to compute real net profit, gold fees, and Profit per 1,000 Gold.",
+  customAddStep: "+ Add Step",
+  customFillMarket: "Fill poe.ninja Rates",
+  customLoadExample: "Example (Ex → Chaos → Vaal → Ex)",
+  customRemoveStep: "Remove",
+  customCloseLoop: (shortName) => `Add return step → ${shortName}`,
+  customOpenChainNote:
+    "Open chain (end currency differs from start). Close the loop back to your starting currency to calculate Net Profit and Profit / 1k Gold.",
+  customWantInputAria: (stepNum) => `Step ${stepNum} I Want ratio`,
+  customHaveInputAria: (stepNum) => `Step ${stepNum} I Have ratio`,
+  customUseMarketRate: "Use market rate",
+  customLoadedFromScanner: "Loaded from Scanner route",
 };
 
 const TH: Copy = {
@@ -306,6 +341,24 @@ const TH: Copy = {
   drawerDefaultFee: (fee, custom) =>
     `ค่าเริ่มต้น: ${fee} Gold${custom ? " (ปรับเอง)" : ""}`,
   drawerInputAria: (name) => `ค่า Gold ต่อ 1 ${name}`,
+
+  tabScanner: "สแกนตลาด (Scanner)",
+  tabCustom: "คำนวณแบบ Custom",
+  customizeRouteBtn: "ปรับเรทเอง",
+  customTitle: "คำนวณกำไร & Gold Fee แบบ Custom",
+  customSubtitle:
+    "กรอกเรตตามหน้าต่าง Faustus ในเกมทีละขา (I Want : I Have) เพื่อคำนวณกำไรสุทธิ, ค่า Gold รวม และกำไรต่อ 1,000 Gold ได้ทันที",
+  customAddStep: "+ เพิ่มขาแลก",
+  customFillMarket: "เติมเรตจาก poe.ninja",
+  customLoadExample: "ตัวอย่าง (Ex → Chaos → Vaal → Ex)",
+  customRemoveStep: "ลบขานี้",
+  customCloseLoop: (shortName) => `เพิ่มขาขายกลับ → ${shortName}`,
+  customOpenChainNote:
+    "ลูปยังไม่ปิดกลับสกุลเงินตั้งต้น กดเพิ่มขาขายกลับด้านขวาเพื่อคำนวณกำไรสุทธิและ Profit / 1k Gold",
+  customWantInputAria: (stepNum) => `อัตรา I Want ขาที่ ${stepNum}`,
+  customHaveInputAria: (stepNum) => `อัตรา I Have ขาที่ ${stepNum}`,
+  customUseMarketRate: "ใช้เรตตลาด",
+  customLoadedFromScanner: "ดึงมาจากเส้นทางใน Scanner",
 };
 
 export const DICTIONARY: Record<Lang, Copy> = { en: EN, th: TH };
