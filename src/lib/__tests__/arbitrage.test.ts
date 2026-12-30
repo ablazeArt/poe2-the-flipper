@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { classifyLiquidity, findArbitrageRoutes } from "../arbitrage.ts";
+import { getGoldFeePerUnit } from "../gold-fees.ts";
 import type { MarketSnapshot } from "../types.ts";
 
 const mockSnapshot: MarketSnapshot = {
@@ -148,5 +149,15 @@ describe("Arbitrage Engine (2-Hop & 3-Hop)", () => {
     assert.equal(classifyLiquidity(150), "High");
     assert.equal(classifyLiquidity(50), "Medium");
     assert.equal(classifyLiquidity(5), "Low");
+  });
+
+  it("uses accurate PoE2DB in-game gold fees per received unit", () => {
+    assert.equal(getGoldFeePerUnit("exalted"), 120);
+    assert.equal(getGoldFeePerUnit("chaos"), 160);
+    assert.equal(getGoldFeePerUnit("divine"), 800);
+    assert.equal(getGoldFeePerUnit("annul"), 1000);
+    assert.equal(getGoldFeePerUnit("perfect-chaos-orb"), 1500);
+    assert.equal(getGoldFeePerUnit("hinekoras-lock"), 6000);
+    assert.equal(getGoldFeePerUnit("mirror"), 25000);
   });
 });
