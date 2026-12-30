@@ -18,12 +18,16 @@ export function CurrencyBadge({
   const [imgFailed, setImgFailed] = useState(false);
   const shortLabel = name.replace(/\s+Orb$/i, "");
   const fallbackInitials = (shortLabel || id).slice(0, 2).toUpperCase();
+  const proxiedSrc =
+    image && image.startsWith("https://")
+      ? `/api/icon?url=${encodeURIComponent(image)}`
+      : image;
 
   return (
     <span className="inline-flex items-center gap-1.5 min-w-0">
-      {image && !imgFailed ? (
+      {proxiedSrc && !imgFailed ? (
         <img
-          src={image}
+          src={proxiedSrc}
           alt={name}
           width={compact ? 20 : 24}
           height={compact ? 20 : 24}
