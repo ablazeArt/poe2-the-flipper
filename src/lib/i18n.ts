@@ -115,6 +115,16 @@ export interface Copy {
   customHaveInputAria: (stepNum: number) => string;
   customUseMarketRate: string;
   customLoadedFromScanner: string;
+  customStartWith: string;
+  customRouteFlow: string;
+  customStepRateLabel: string;
+  customYouPay: string;
+  customYouGet: string;
+  customGoldBreakdown: string;
+  customFaustusSheet: string;
+  customFaustusWantHave: string;
+  customScaleLabel: string;
+  customProfitPer1kTitle: string;
 }
 
 const EN: Copy = {
@@ -235,8 +245,18 @@ const EN: Copy = {
     "Open chain (end currency differs from start). Close the loop back to your starting currency to calculate Net Profit and Profit / 1k Gold.",
   customWantInputAria: (stepNum) => `Step ${stepNum} I Want ratio`,
   customHaveInputAria: (stepNum) => `Step ${stepNum} I Have ratio`,
-  customUseMarketRate: "Use market rate",
-  customLoadedFromScanner: "Loaded from Scanner route",
+  customUseMarketRate: "Market",
+  customLoadedFromScanner: "Loaded from Scanner",
+  customStartWith: "Starting Capital",
+  customRouteFlow: "Order Chain (Left to Right)",
+  customStepRateLabel: "Exchange Rate",
+  customYouPay: "Pay",
+  customYouGet: "Receive",
+  customGoldBreakdown: "Gold Cost by Step",
+  customFaustusSheet: "Faustus Order Cheat Sheet",
+  customFaustusWantHave: "I Want : I Have",
+  customScaleLabel: "Scale",
+  customProfitPer1kTitle: "Profit per 1,000 Gold",
 };
 
 const TH: Copy = {
@@ -357,8 +377,18 @@ const TH: Copy = {
     "ลูปยังไม่ปิดกลับสกุลเงินตั้งต้น กดเพิ่มขาขายกลับด้านขวาเพื่อคำนวณกำไรสุทธิและ Profit / 1k Gold",
   customWantInputAria: (stepNum) => `อัตรา I Want ขาที่ ${stepNum}`,
   customHaveInputAria: (stepNum) => `อัตรา I Have ขาที่ ${stepNum}`,
-  customUseMarketRate: "ใช้เรตตลาด",
-  customLoadedFromScanner: "ดึงมาจากเส้นทางใน Scanner",
+  customUseMarketRate: "เรตตลาด",
+  customLoadedFromScanner: "ดึงมาจาก Scanner",
+  customStartWith: "ทุนตั้งต้น",
+  customRouteFlow: "ลำดับการแลก (ซ้ายไปขวา)",
+  customStepRateLabel: "เรตที่แลก",
+  customYouPay: "จ่าย",
+  customYouGet: "ได้",
+  customGoldBreakdown: "สัดส่วนค่า Gold แต่ละขา",
+  customFaustusSheet: "โพยกรอกหน้าต่าง Faustus",
+  customFaustusWantHave: "I Want : I Have",
+  customScaleLabel: "คูณทุน",
+  customProfitPer1kTitle: "กำไรต่อ 1,000 Gold",
 };
 
 export const DICTIONARY: Record<Lang, Copy> = { en: EN, th: TH };
