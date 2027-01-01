@@ -7,6 +7,7 @@ export interface CurrencyItem {
   id: string;
   name: string;
   detailsId: string;
+  category?: string;
   image: string;
   primaryValue: number;
   volumePrimaryValue: number;
@@ -25,6 +26,7 @@ export interface ExchangeEdge {
 
 export interface MarketSnapshot {
   league: string;
+  category: string;
   fetchedAt: string;
   primaryCurrency: string;
   secondaryCurrency: string;

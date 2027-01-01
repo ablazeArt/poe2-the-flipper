@@ -39,8 +39,10 @@ export function calculateCustomFlip(params: {
   budget: number;
   steps: CustomStepInput[];
   goldFeeOverrides?: Record<string, number>;
+  currencyCategories?: Record<string, string | undefined>;
 }): CustomCalculationResult {
-  const { startCurrencyId, budget, steps, goldFeeOverrides } = params;
+  const { startCurrencyId, budget, steps, goldFeeOverrides, currencyCategories } =
+    params;
 
   const safeBudget = Number.isFinite(budget) && budget > 0 ? budget : 0;
   let currentCurrencyId = startCurrencyId;
@@ -61,7 +63,8 @@ export function calculateCustomFlip(params: {
     const fee = calculateLegGoldFee(
       step.toCurrencyId,
       outputQty,
-      goldFeeOverrides
+      goldFeeOverrides,
+      currencyCategories?.[step.toCurrencyId]
     );
 
     computedSteps.push({

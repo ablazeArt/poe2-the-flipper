@@ -125,6 +125,8 @@ export interface Copy {
   customFaustusWantHave: string;
   customScaleLabel: string;
   customProfitPer1kTitle: string;
+  categoryLabel: string;
+  loadingCategoryDesc: (league: string, category: string) => string;
 }
 
 const EN: Copy = {
@@ -257,6 +259,9 @@ const EN: Copy = {
   customFaustusWantHave: "I Want : I Have",
   customScaleLabel: "Scale",
   customProfitPer1kTitle: "Profit per 1,000 Gold",
+  categoryLabel: "Exchange Category",
+  loadingCategoryDesc: (league, category) =>
+    `Loading ${category} exchange pairs and hourly volumes for ${league || "..."}...`,
 };
 
 const TH: Copy = {
@@ -389,6 +394,9 @@ const TH: Copy = {
   customFaustusWantHave: "I Want : I Have",
   customScaleLabel: "คูณทุน",
   customProfitPer1kTitle: "กำไรต่อ 1,000 Gold",
+  categoryLabel: "หมวดหมู่ตลาด (Exchange Category)",
+  loadingCategoryDesc: (league, category) =>
+    `กำลังดึงข้อมูลคู่แลกเปลี่ยนหมวด ${category} และ Volume รายชั่วโมงใน League ${league || "..."}...`,
 };
 
 export const DICTIONARY: Record<Lang, Copy> = { en: EN, th: TH };

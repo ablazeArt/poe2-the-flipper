@@ -136,6 +136,14 @@ export function CustomCalculator({
     return Number.isFinite(parsed) && parsed > 0 ? parsed : 0;
   }, [draft.budgetInput]);
 
+  const currencyCategories = useMemo(() => {
+    const map: Record<string, string | undefined> = {};
+    for (const c of currencyList) {
+      map[c.id] = c.category;
+    }
+    return map;
+  }, [currencyList]);
+
   const result = useMemo(
     () =>
       calculateCustomFlip({
@@ -143,8 +151,9 @@ export function CustomCalculator({
         budget,
         steps: draft.steps,
         goldFeeOverrides: goldOverrides,
+        currencyCategories,
       }),
-    [draft.startCurrencyId, budget, draft.steps, goldOverrides]
+    [draft.startCurrencyId, budget, draft.steps, goldOverrides, currencyCategories]
   );
 
   const getCurrencyInfo = (id: string) => {

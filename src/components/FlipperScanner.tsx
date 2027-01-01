@@ -2,6 +2,10 @@
 
 import { Fragment, useCallback, useEffect, useMemo, useState } from "react";
 import { findArbitrageRoutes } from "@/lib/arbitrage";
+import {
+  EXCHANGE_CATEGORIES,
+  type ExchangeCategoryId,
+} from "@/lib/categories";
 import { routeToCustomDraft } from "@/lib/custom-calculator";
 import { DICTIONARY, type Lang } from "@/lib/i18n";
 import type {
@@ -102,6 +106,8 @@ export function FlipperScanner() {
 
   const [leagues, setLeagues] = useState<LeagueInfo[]>([]);
   const [selectedLeague, setSelectedLeague] = useState<string>("");
+  const [selectedCategory, setSelectedCategory] =
+    useState<ExchangeCategoryId>("Currency");
   const [snapshot, setSnapshot] = useState<MarketSnapshot | null>(null);
   const [loadingLeagues, setLoadingLeagues] = useState<boolean>(true);
   const [loadingMarket, setLoadingMarket] = useState<boolean>(false);
@@ -187,15 +193,19 @@ export function FlipperScanner() {
   }, []);
 
   const loadMarket = useCallback(
-    async (league: string, forceRefresh = false) => {
+    async (
+      league: string,
+      category: ExchangeCategoryId,
+      forceRefresh = false
+    ) => {
       if (!league) return;
       setLoadingMarket(true);
       setError(null);
       try {
         const res = await fetch(
-          `/api/market?league=${encodeURIComponent(league)}${
-            forceRefresh ? "&refresh=1" : ""
-          }`
+          `/api/market?league=${encodeURIComponent(league)}&category=${encodeURIComponent(
+            category
+          )}${forceRefresh ? "&refresh=1" : ""}`
         );
         const data = await res.json();
         if (!res.ok) {
@@ -242,7 +252,7 @@ export function FlipperScanner() {
         if (list.length > 0) {
           const defaultLeague = list[0].id;
           setSelectedLeague(defaultLeague);
-          void loadMarket(defaultLeague, false);
+          void loadMarket(defaultLeague, "Currency", false);
         } else {
           setError("No leagues returned from poe.ninja");
         }
@@ -270,9 +280,21 @@ export function FlipperScanner() {
       connectedIds.add(edge.from);
       connectedIds.add(edge.to);
     }
+    const anchorOrder = new Map<string, number>([
+      ["exalted", 0],
+      ["divine", 1],
+      ["chaos", 2],
+    ]);
     return Object.values(snapshot.currencies)
       .filter((c) => connectedIds.has(c.id))
-      .sort((a, b) => b.volumePrimaryValue - a.volumePrimaryValue);
+      .sort((a, b) => {
+        const aRank = anchorOrder.get(a.id);
+        const bRank = anchorOrder.get(b.id);
+        if (aRank !== undefined && bRank !== undefined) return aRank - bRank;
+        if (aRank !== undefined) return -1;
+        if (bRank !== undefined) return 1;
+        return b.volumePrimaryValue - a.volumePrimaryValue;
+      });
   }, [snapshot]);
 
   const allSnapshotCurrencies = useMemo<CurrencyItem[]>(() => {
@@ -314,7 +336,16 @@ export function FlipperScanner() {
       goldFeeOverrides: goldOverrides,
     });
 
-    return [...computed].sort((a, b) => {
+    const scoped =
+      snapshot.category && snapshot.category !== "Currency"
+        ? computed.filter((route) =>
+            route.path.some(
+              (id) => snapshot.currencies[id]?.category === snapshot.category
+            )
+          )
+        : computed;
+
+    return [...scoped].sort((a, b) => {
       const diff = a[sortKey] - b[sortKey];
       return sortDir === "desc" ? -diff : diff;
     });
@@ -367,15 +398,27 @@ export function FlipperScanner() {
           const stillExists = list.some((l) => l.id === selectedLeague);
           const targetLeague = stillExists ? selectedLeague : list[0].id;
           if (!stillExists) setSelectedLeague(targetLeague);
-          await loadMarket(targetLeague, true);
+          await loadMarket(targetLeague, selectedCategory, true);
           return;
         }
       }
     } catch {
       // Fall back to refreshing current league market
     }
-    await loadMarket(selectedLeague, true);
-  }, [selectedLeague, loadMarket]);
+    await loadMarket(selectedLeague, selectedCategory, true);
+  }, [selectedLeague, selectedCategory, loadMarket]);
+
+  const handleCategoryChange = useCallback(
+    (nextCategory: ExchangeCategoryId) => {
+      if (nextCategory === selectedCategory) return;
+      setSelectedCategory(nextCategory);
+      setExpandedRouteId(null);
+      if (selectedLeague) {
+        void loadMarket(selectedLeague, nextCategory, false);
+      }
+    },
+    [selectedCategory, selectedLeague, loadMarket]
+  );
 
   const startCurrency = snapshot?.currencies[startCurrencyId];
   const shortStartName =
@@ -433,7 +476,7 @@ export function FlipperScanner() {
                   onChange={(e) => {
                     const nextLeague = e.target.value;
                     setSelectedLeague(nextLeague);
-                    void loadMarket(nextLeague, false);
+                    void loadMarket(nextLeague, selectedCategory, false);
                   }}
                   className="h-11 rounded border border-[#352E27] bg-[#0E0D0B] px-3 py-2 text-sm leading-normal text-[#ECE6DA] transition-colors hover:border-[#55493C] disabled:opacity-50"
                 >
@@ -522,40 +565,85 @@ export function FlipperScanner() {
       </header>
 
       <main className="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-5 px-4 py-6 sm:px-6">
-        {/* Primary View Tabs: Market Scanner vs Custom Calculator */}
-        <nav aria-label="Workspace mode">
-          <div
-            role="tablist"
-            className="inline-flex rounded-md border border-[#2A241E] bg-[#141210] p-1"
-          >
-            <button
-              type="button"
-              role="tab"
-              aria-selected={activeTab === "scanner"}
-              onClick={() => setActiveTab("scanner")}
-              className={`h-11 rounded px-4 text-sm font-semibold transition-colors ${
-                activeTab === "scanner"
-                  ? "bg-[#2A2319] text-[#E5B85C]"
-                  : "text-[#B8AE9E] hover:text-[#ECE6DA]"
-              }`}
-            >
-              {t.tabScanner}
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={activeTab === "custom"}
-              onClick={() => setActiveTab("custom")}
-              className={`h-11 rounded px-4 text-sm font-semibold transition-colors ${
-                activeTab === "custom"
-                  ? "bg-[#2A2319] text-[#E5B85C]"
-                  : "text-[#B8AE9E] hover:text-[#ECE6DA]"
-              }`}
-            >
-              {t.tabCustom}
-            </button>
+        {/* Primary View Tabs & Category Bar */}
+        <div className="flex flex-col gap-3">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <nav aria-label="Workspace mode">
+              <div
+                role="tablist"
+                className="inline-flex rounded-md border border-[#2A241E] bg-[#141210] p-1"
+              >
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={activeTab === "scanner"}
+                  onClick={() => setActiveTab("scanner")}
+                  className={`h-11 rounded px-4 text-sm font-semibold transition-colors ${
+                    activeTab === "scanner"
+                      ? "bg-[#2A2319] text-[#E5B85C]"
+                      : "text-[#B8AE9E] hover:text-[#ECE6DA]"
+                  }`}
+                >
+                  {t.tabScanner}
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={activeTab === "custom"}
+                  onClick={() => setActiveTab("custom")}
+                  className={`h-11 rounded px-4 text-sm font-semibold transition-colors ${
+                    activeTab === "custom"
+                      ? "bg-[#2A2319] text-[#E5B85C]"
+                      : "text-[#B8AE9E] hover:text-[#ECE6DA]"
+                  }`}
+                >
+                  {t.tabCustom}
+                </button>
+              </div>
+            </nav>
+
+            {loadingMarket && snapshot && (
+              <span
+                aria-live="polite"
+                className="text-xs font-medium text-[#E5B85C]"
+              >
+                {t.loadingCategoryDesc(
+                  selectedLeague,
+                  EXCHANGE_CATEGORIES.find((c) => c.id === selectedCategory)?.[
+                    lang === "th" ? "labelTh" : "labelEn"
+                  ] ?? selectedCategory
+                )}
+              </span>
+            )}
           </div>
-        </nav>
+
+          {/* 12 Exchange Categories Selector */}
+          <div
+            role="group"
+            aria-label={t.categoryLabel}
+            className="flex flex-wrap items-center gap-1.5"
+          >
+            {EXCHANGE_CATEGORIES.map((cat) => {
+              const isSelected = selectedCategory === cat.id;
+              return (
+                <button
+                  key={cat.id}
+                  type="button"
+                  aria-pressed={isSelected}
+                  disabled={loadingLeagues}
+                  onClick={() => handleCategoryChange(cat.id)}
+                  className={`min-h-[38px] rounded border px-3 text-xs font-medium transition-colors disabled:opacity-50 ${
+                    isSelected
+                      ? "border-[#D4A44C] bg-[#2A2319] text-[#E5B85C]"
+                      : "border-[#2A241E] bg-[#141210] text-[#B8AE9E] hover:border-[#4A4137] hover:text-[#ECE6DA]"
+                  }`}
+                >
+                  {lang === "th" ? cat.labelTh : cat.labelEn}
+                </button>
+              );
+            })}
+          </div>
+        </div>
 
         {activeTab === "custom" ? (
           <CustomCalculator
@@ -912,7 +1000,7 @@ export function FlipperScanner() {
               type="button"
               onClick={() => {
                 if (selectedLeague) {
-                  void loadMarket(selectedLeague, true);
+                  void loadMarket(selectedLeague, selectedCategory, true);
                 } else {
                   window.location.reload();
                 }
@@ -960,7 +1048,7 @@ export function FlipperScanner() {
                         type="button"
                         onClick={() => {
                           setSelectedLeague(l.id);
-                          void loadMarket(l.id, false);
+                          void loadMarket(l.id, selectedCategory, false);
                         }}
                         className="h-11 rounded border border-[#352E27] bg-[#1E1A16] px-4 text-sm font-medium text-[#ECE6DA] transition-colors hover:border-[#D4A44C] hover:text-[#E5B85C]"
                       >

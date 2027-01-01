@@ -95,14 +95,20 @@ export function findArbitrageRoutes(
         if (bottleneckVolume >= minBottleneckVolume) {
           const effectiveRate1 = edgeAB.rate * slippageFactor;
           const qtyB = budget * effectiveRate1;
-          const fee1 = calculateLegGoldFee(bId, qtyB, goldFeeOverrides);
+          const fee1 = calculateLegGoldFee(
+            bId,
+            qtyB,
+            goldFeeOverrides,
+            bCurrency.category
+          );
 
           const effectiveRate2 = edgeBA.rate * spreadFactor * slippageFactor;
           const endQty = qtyB * effectiveRate2;
           const fee2 = calculateLegGoldFee(
             startCurrencyId,
             endQty,
-            goldFeeOverrides
+            goldFeeOverrides,
+            startCurrency.category
           );
 
           const netProfit = endQty - budget;
@@ -199,18 +205,29 @@ export function findArbitrageRoutes(
 
         const effectiveRate1 = edgeAB.rate * slippageFactor;
         const qtyB = budget * effectiveRate1;
-        const fee1 = calculateLegGoldFee(bId, qtyB, goldFeeOverrides);
+        const fee1 = calculateLegGoldFee(
+          bId,
+          qtyB,
+          goldFeeOverrides,
+          bCurrency.category
+        );
 
         const effectiveRate2 = edgeBC.rate * slippageFactor;
         const qtyC = qtyB * effectiveRate2;
-        const fee2 = calculateLegGoldFee(cId, qtyC, goldFeeOverrides);
+        const fee2 = calculateLegGoldFee(
+          cId,
+          qtyC,
+          goldFeeOverrides,
+          cCurrency.category
+        );
 
         const effectiveRate3 = edgeCA.rate * slippageFactor;
         const endQty = qtyC * effectiveRate3;
         const fee3 = calculateLegGoldFee(
           startCurrencyId,
           endQty,
-          goldFeeOverrides
+          goldFeeOverrides,
+          startCurrency.category
         );
 
         const netProfit = endQty - budget;

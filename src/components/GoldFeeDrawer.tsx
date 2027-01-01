@@ -1,7 +1,10 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { DEFAULT_FALLBACK_GOLD_FEE, DEFAULT_GOLD_FEES } from "@/lib/gold-fees";
+import {
+  DEFAULT_FALLBACK_GOLD_FEE,
+  getGoldFeePerUnit,
+} from "@/lib/gold-fees";
 import type { Copy } from "@/lib/i18n";
 import type { CurrencyItem } from "@/lib/types";
 import { CurrencyBadge } from "./CurrencyBadge";
@@ -119,8 +122,11 @@ export function GoldFeeDrawer({
           ) : (
             <ul className="divide-y divide-[#221E1A]">
               {sortedCurrencies.map((currency) => {
-                const defaultFee =
-                  DEFAULT_GOLD_FEES[currency.id] ?? DEFAULT_FALLBACK_GOLD_FEE;
+                const defaultFee = getGoldFeePerUnit(
+                  currency.id,
+                  undefined,
+                  currency.category
+                );
                 const hasOverride = typeof overrides[currency.id] === "number";
                 const currentValue = hasOverride
                   ? overrides[currency.id]

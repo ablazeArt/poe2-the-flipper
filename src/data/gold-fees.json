@@ -4,6 +4,20 @@
     "source": "PoE2DB",
     "defaultFallbackGold": 250
   },
+  "categoryFallbacks": {
+    "Currency": 250,
+    "Fragments": 500,
+    "Ritual": 500,
+    "SoulCores": 300,
+    "Runes": 150,
+    "Essences": 200,
+    "Breach": 150,
+    "Delirium": 250,
+    "Expedition": 150,
+    "Abyss": 300,
+    "Idols": 300,
+    "UncutGems": 250
+  },
   "fees": {
     "wisdom": 1,
     "transmutation-shard": 4,

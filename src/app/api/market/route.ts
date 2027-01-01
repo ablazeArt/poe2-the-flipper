@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { normalizeCategory } from "@/lib/categories";
 import { fetchMarketSnapshot } from "@/lib/poe-ninja";
 
 export const dynamic = "force-dynamic";
@@ -14,8 +15,9 @@ export async function GET(request: Request) {
       );
     }
 
+    const category = normalizeCategory(searchParams.get("category"));
     const refresh = searchParams.get("refresh") === "1";
-    const snapshot = await fetchMarketSnapshot(league, refresh);
+    const snapshot = await fetchMarketSnapshot(league, category, refresh);
     return NextResponse.json(snapshot);
   } catch (error) {
     const message =

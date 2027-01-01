@@ -6,6 +6,7 @@ import type { MarketSnapshot } from "../types.ts";
 
 const mockSnapshot: MarketSnapshot = {
   league: "Conquerors of Wraeclast",
+  category: "Currency",
   fetchedAt: "2026-12-13T16:00:00Z",
   primaryCurrency: "divine",
   secondaryCurrency: "chaos",
