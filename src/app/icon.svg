@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none">
+  <rect x="1" y="1" width="30" height="30" rx="6" fill="#141210" stroke="#7A6032" stroke-width="1.5"/>
+  <!-- Central pillar & pedestal -->
+  <path d="M16 6.5V24.5" stroke="#E5B85C" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M11 25.5H21" stroke="#E5B85C" stroke-width="2.4" stroke-linecap="round"/>
+  <circle cx="16" cy="6.5" r="1.7" fill="#F2D082"/>
+  <!-- Crossbeam -->
+  <path d="M6.5 10.5H25.5" stroke="#E5B85C" stroke-width="2" stroke-linecap="round"/>
+  <!-- Left pan -->
+  <path d="M7.5 10.5L5 17.5H10L7.5 10.5Z" stroke="#D4A44C" stroke-width="1.5" stroke-linejoin="round"/>
+  <path d="M4.2 17.5C4.2 19.6 5.7 21 7.5 21C9.3 21 10.8 19.6 10.8 17.5H4.2Z" fill="#E5B85C"/>
+  <!-- Right pan -->
+  <path d="M24.5 10.5L22 17.5H27L24.5 10.5Z" stroke="#D4A44C" stroke-width="1.5" stroke-linejoin="round"/>
+  <path d="M21.2 17.5C21.2 19.6 22.7 21 24.5 21C26.3 21 27.8 19.6 27.8 17.5H21.2Z" fill="#E5B85C"/>
+</svg>

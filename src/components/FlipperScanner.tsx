@@ -452,11 +452,71 @@ export function FlipperScanner() {
       {/* Top Ledger Header */}
       <header className="border-b border-[#2A241E] bg-[#141210]">
         <div className="mx-auto flex w-full max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-4 sm:px-6">
-          <div>
-            <h1 className="font-display text-xl font-bold tracking-wider text-[#ECE6DA] sm:text-2xl">
-              POE2 THE FLIPPER
-            </h1>
-            <p className="mt-0.5 text-xs text-[#B8AE9E]">{t.appSubtitle}</p>
+          <div className="flex items-center gap-3">
+            <svg
+              width="32"
+              height="32"
+              viewBox="0 0 32 32"
+              fill="none"
+              aria-hidden="true"
+              className="h-8 w-8 shrink-0"
+            >
+              <rect
+                x="1"
+                y="1"
+                width="30"
+                height="30"
+                rx="6"
+                fill="#1B1712"
+                stroke="#7A6032"
+                strokeWidth="1.5"
+              />
+              <path
+                d="M16 6.5V24.5"
+                stroke="#E5B85C"
+                strokeWidth="2.2"
+                strokeLinecap="round"
+              />
+              <path
+                d="M11 25.5H21"
+                stroke="#E5B85C"
+                strokeWidth="2.4"
+                strokeLinecap="round"
+              />
+              <circle cx="16" cy="6.5" r="1.7" fill="#F2D082" />
+              <path
+                d="M6.5 10.5H25.5"
+                stroke="#E5B85C"
+                strokeWidth="2"
+                strokeLinecap="round"
+              />
+              <path
+                d="M7.5 10.5L5 17.5H10L7.5 10.5Z"
+                stroke="#D4A44C"
+                strokeWidth="1.5"
+                strokeLinejoin="round"
+              />
+              <path
+                d="M4.2 17.5C4.2 19.6 5.7 21 7.5 21C9.3 21 10.8 19.6 10.8 17.5H4.2Z"
+                fill="#E5B85C"
+              />
+              <path
+                d="M24.5 10.5L22 17.5H27L24.5 10.5Z"
+                stroke="#D4A44C"
+                strokeWidth="1.5"
+                strokeLinejoin="round"
+              />
+              <path
+                d="M21.2 17.5C21.2 19.6 22.7 21 24.5 21C26.3 21 27.8 19.6 27.8 17.5H21.2Z"
+                fill="#E5B85C"
+              />
+            </svg>
+            <div>
+              <h1 className="font-display text-xl font-bold tracking-wider text-[#ECE6DA] sm:text-2xl">
+                POE2 THE FLIPPER
+              </h1>
+              <p className="mt-0.5 text-xs text-[#B8AE9E]">{t.appSubtitle}</p>
+            </div>
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5">
